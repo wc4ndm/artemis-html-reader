@@ -1,0 +1,43 @@
+# Local source material: never commit game scripts or assets.
+game_data/
+
+# Generated inventories, AST copies, reports, and offline readers.
+output/
+reader_build/
+/reader.html
+/inventory.json
+/qa.json
+
+# Local configuration, whitelist, and reviewed media.
+/game.toml
+/whitelist.json
+/media/
+
+# Python bytecode and caches.
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Packaging and virtual environments.
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+
+# Editors and operating systems.
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Keep authored templates and synthetic examples trackable.
+!templates/
+!templates/**
+!examples/
+!examples/**

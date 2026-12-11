@@ -1,0 +1,10 @@
+title = "Synthetic Reader"
+language = "zh"
+
+[[volumes]]
+title = "Volume 1"
+chapters = ["01_prologue.ast", "02_branch.ast"]
+
+[[volumes]]
+title = "Volume 2"
+chapters = ["03_epilogue.ast"]
