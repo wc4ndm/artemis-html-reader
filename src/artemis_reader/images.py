@@ -71,9 +71,10 @@ def load_whitelist(value: str | Path | None, corpus: dict):
         entries = item.get("occurrences")
         require(isinstance(entries, list) and entries, f"Image has no occurrences: {image_id}")
         for occurrence in entries:
+            require(isinstance(occurrence, dict), f"Image occurrence must be an object: {image_id}")
             file, block, index = occurrence.get("file"), occurrence.get("block"), occurrence.get("command_index")
-            require(file in chapter_map, f"Image occurrence is not a configured chapter: {file!r}")
-            require(isinstance(block, int) and isinstance(index, int), "Image block/command_index must be integers")
+            require(isinstance(file, str) and file in chapter_map, f"Image occurrence is not a configured chapter: {file!r}")
+            require(type(block) is int and type(index) is int, "Image block/command_index must be integers")
             navigation = corpus["files"][file]
             require(1 <= block <= navigation["ast_block_count"], f"Image block out of range: {file}#{block}")
             commands = navigation["blocks"][block - 1]["commands"]
@@ -83,7 +84,7 @@ def load_whitelist(value: str | Path | None, corpus: dict):
                     f"Image occurrence command/resource mismatch: {file}#{block}/{index}")
             if item.get("ast_path") is not None:
                 require(fields.get("path") == item["ast_path"], f"Image AST path mismatch: {image_id}")
-            key = (image_id, file, block, index)
+            key = (file, block, index)
             require(key not in seen_occurrences, f"Duplicate image occurrence: {key}")
             seen_occurrences.add(key)
             occurrences.append({"id": image_id, "file": file, "block": block, "command_index": index})

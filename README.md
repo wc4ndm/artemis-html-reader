@@ -182,3 +182,7 @@ See [SECURITY.md](SECURITY.md) for reporting guidance and local-file security co
 Copyright (c) 2026 artemis-html-reader contributors. The project's original code and documentation are available under the [MIT License](LICENSE). Third-party source material and generated readers remain subject to their own rights and licenses.
 
 [简体中文说明](README.zh-CN.md)
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development and synthetic fixture guidance. Verification now also compares the complete HTML with a fresh render from the selected inputs; rebuild readers made by older versions or modified by hand before verification. Each image occurrence may be assigned to only one whitelist entry.
