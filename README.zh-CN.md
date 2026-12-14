@@ -182,3 +182,7 @@ python -m unittest discover -s tests -v
 Copyright (c) 2026 artemis-html-reader contributors。项目原创代码和文档依据 [MIT 许可证](LICENSE)提供。第三方源材料和生成的阅读器仍受其自身权利与许可证约束。
 
 [English README](README.md)
+
+## 参与贡献
+
+开发流程与原创合成测试数据规范见 [CONTRIBUTING.md](CONTRIBUTING.md)。验证还会将完整 HTML 与依据当前输入重新生成的结果进行比较；旧版本或手动修改的阅读器请先重新构建。每个图片出现位置只能对应一条白名单记录。

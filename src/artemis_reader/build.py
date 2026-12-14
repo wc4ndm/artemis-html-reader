@@ -34,12 +34,19 @@ def _template() -> str:
 def render_html(payload: dict, language: str = "zh") -> str:
     from html import escape
     data = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
-    data = data.replace("&", "\u0026").replace("<", "\u003c").replace(">", "\u003e")
-    data = data.replace("\u2028", "\u2028").replace("\u2029", "\u2029")
-    require("__READER_DATA__" not in data, "Unexpected template token in data")
-    return (_template().replace("__READER_DATA__", data)
-            .replace("__TITLE__", escape(payload["title"]))
-            .replace("__LANGUAGE__", escape(language, quote=True)))
+    # A script element uses raw-text parsing even with type=application/json.
+    # Emit literal JSON escapes, not Python Unicode escapes that decode to
+    # the original characters and allow a closing script tag in the data.
+    data = data.replace("&", r"\u0026").replace("<", r"\u003c").replace(">", r"\u003e")
+    data = data.replace("\u2028", r"\u2028").replace("\u2029", r"\u2029")
+    replacements = {
+        "__READER_DATA__": data,
+        "__TITLE__": escape(payload["title"]),
+        "__LANGUAGE__": escape(language, quote=True),
+    }
+    # Substitute only original template tokens; never rewrite inserted data.
+    return re.sub(r"__READER_DATA__|__TITLE__|__LANGUAGE__",
+                  lambda match: replacements[match.group(0)], _template())
 
 def write_reader(ast_dir: Path, config: dict, whitelist: Path | None, output: Path) -> dict:
     payload = build_payload(ast_dir, config, whitelist)
@@ -117,6 +124,9 @@ def verify_reader(ast_dir: Path, config: dict, whitelist: Path | None, html_path
             details["expected_generated_at_ignored"] = True
             expected["generatedAt"] = payload.get("generatedAt")
             check("exact-source-payload-equality", payload == expected)
+            # Reject altered executable code and markup even if the embedded
+            # payload and the heuristic offline checks still look correct.
+            check("exact-rendered-html-equality", text == render_html(expected, config.get("language", "zh")))
             embedded = [record for chapter in payload["chapters"] for record in chapter["records"]]
             check("dynamic-record-count", len(embedded) == payload["meta"]["recordCount"])
             options = sum(len(record.get("options", [])) for record in embedded)
